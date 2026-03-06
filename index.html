@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1215">
+<title>Glow · Skin Journal</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a1215;
+  --bg-card: #241c20;
+  --bg-elevated: #2e2428;
+  --bg-input: #352a2f;
+  --rose: #e8a0b4;
+  --rose-bright: #f0b8c8;
+  --rose-dim: #c4788e;
+  --rose-glow: rgba(232,160,180,0.15);
+  --gold: #d4a574;
+  --gold-bright: #e8c49a;
+  --sage: #8cb89a;
+  --sage-dim: #6a9878;
+  --coral: #e09080;
+  --lavender: #b8a0d0;
+  --text: #f0e8ec;
+  --text-secondary: #a89098;
+  --text-dim: #786068;
+  --border: rgba(232,160,180,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100dvh;
+  overflow-x:hidden;
+  padding-bottom:90px;
+}
+
+body::before {
+  content:'';
+  position:fixed; top:0; left:0; right:0; height:400px;
+  background:radial-gradient(ellipse at 50% 0%, rgba(232,160,180,0.08) 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+
+.serif { font-family:'Cormorant Garamond',serif; }
+
+/* ── NAV ── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(26,18,21,0.92);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex; justify-content:space-around; align-items:center;
+  padding:8px 0 max(8px, env(safe-area-inset-bottom));
+  z-index:100;
+}
+.nav-btn {
+  background:none; border:none; color:var(--text-dim);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:10px; font-family:'DM Sans',sans-serif; font-weight:500;
+  cursor:pointer; padding:6px 12px; transition:color 0.2s;
+}
+.nav-btn.active { color:var(--rose); }
+.nav-btn svg { width:22px; height:22px; }
+
+/* ── PAGES ── */
+.page { display:none; position:relative; z-index:1; padding:20px 16px; animation:fadeUp 0.3s ease; }
+.page.active { display:block; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ── HEADER ── */
+.page-header {
+  padding:max(env(safe-area-inset-top),12px) 0 16px;
+  text-align:center;
+}
+.page-header h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px; font-weight:600; color:var(--rose-bright);
+  letter-spacing:0.5px;
+}
+.page-header .subtitle {
+  font-size:12px; color:var(--text-secondary); margin-top:2px;
+  letter-spacing:1px; text-transform:uppercase;
+}
+
+/* ── CARDS ── */
+.card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-title {
+  font-size:11px; text-transform:uppercase; letter-spacing:1.5px;
+  color:var(--text-secondary); margin-bottom:12px;
+  display:flex; align-items:center; gap:6px;
+}
+.card-title .dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--rose);
+}
+
+/* ── STATS ROW ── */
+.stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-box {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 10px; text-align:center;
+}
+.stat-box .val {
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px; font-weight:700; color:var(--rose-bright);
+  line-height:1;
+}
+.stat-box .val.gold { color:var(--gold-bright); }
+.stat-box .val.sage { color:var(--sage); }
+.stat-box .label {
+  font-size:10px; color:var(--text-secondary); margin-top:4px;
+  text-transform:uppercase; letter-spacing:1px;
+}
+
+/* ── STREAK ── */
+.streak-bar {
+  display:flex; gap:4px; justify-content:center;
+  margin:12px 0 6px;
+}
+.streak-dot {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--bg-input);
+  border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--text-dim);
+  transition:all 0.3s;
+}
+.streak-dot.filled {
+  background:var(--rose-glow);
+  border-color:var(--rose);
+  color:var(--rose-bright);
+}
+.streak-dot.today {
+  border-color:var(--gold);
+  box-shadow:0 0 12px rgba(212,165,116,0.3);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 24px;
+  border:none; border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px; font-weight:600;
+  cursor:pointer; transition:all 0.2s;
+  width:100%;
+}
+.btn-primary {
+  background:linear-gradient(135deg, var(--rose-dim), var(--rose));
+  color:#1a1215;
+}
+.btn-primary:active { transform:scale(0.97); }
+.btn-secondary {
+  background:var(--bg-input);
+  color:var(--text-secondary);
+  border:1px solid var(--border);
+}
+.btn-sm { padding:10px 16px; font-size:13px; width:auto; }
+
+/* ── FORM ── */
+.form-group { margin-bottom:16px; }
+.form-label {
+  font-size:12px; font-weight:600; color:var(--text-secondary);
+  text-transform:uppercase; letter-spacing:1px;
+  display:block; margin-bottom:8px;
+}
+.form-row { display:flex; gap:8px; flex-wrap:wrap; }
+.chip {
+  padding:8px 14px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--bg-input);
+  color:var(--text-secondary);
+  font-size:13px; font-family:'DM Sans',sans-serif;
+  cursor:pointer; transition:all 0.2s;
+  user-select:none;
+}
+.chip.selected {
+  background:var(--rose-glow);
+  border-color:var(--rose);
+  color:var(--rose-bright);
+}
+.chip:active { transform:scale(0.95); }
+
+select, input[type="date"], input[type="text"], input[type="number"], textarea {
+  width:100%;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--bg-input);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  outline:none;
+  transition:border-color 0.2s;
+}
+select:focus, input:focus, textarea:focus {
+  border-color:var(--rose-dim);
+}
+textarea { resize:vertical; min-height:60px; }
+
+/* ── FACE MAP ── */
+.face-map {
+  position:relative;
+  width:200px; height:260px;
+  margin:0 auto 16px;
+}
+.face-outline {
+  width:100%; height:100%;
+}
+.face-zone {
+  position:absolute;
+  border-radius:50%;
+  border:2px dashed rgba(232,160,180,0.2);
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+  font-size:9px; color:var(--text-dim);
+  text-transform:uppercase; letter-spacing:0.5px;
+}
+.face-zone:active { transform:scale(0.95); }
+.face-zone.selected {
+  border-color:var(--rose);
+  border-style:solid;
+  background:var(--rose-glow);
+  color:var(--rose-bright);
+}
+.face-zone.fz-forehead { width:90px; height:50px; top:20px; left:55px; border-radius:40px 40px 20px 20px; }
+.face-zone.fz-temple-l { width:36px; height:40px; top:50px; left:18px; border-radius:12px; }
+.face-zone.fz-temple-r { width:36px; height:40px; top:50px; right:18px; border-radius:12px; }
+.face-zone.fz-nose { width:34px; height:55px; top:85px; left:83px; border-radius:12px; }
+.face-zone.fz-cheek-l { width:50px; height:50px; top:100px; left:24px; border-radius:14px; }
+.face-zone.fz-cheek-r { width:50px; height:50px; top:100px; right:24px; border-radius:14px; }
+.face-zone.fz-chin { width:60px; height:40px; top:170px; left:70px; border-radius:14px 14px 24px 24px; }
+.face-zone.fz-jawline-l { width:40px; height:36px; top:158px; left:26px; border-radius:10px; }
+.face-zone.fz-jawline-r { width:40px; height:36px; top:158px; right:26px; border-radius:10px; }
+
+/* ── SEVERITY ── */
+.severity-selector { display:flex; gap:10px; justify-content:center; margin:8px 0; }
+.sev-btn {
+  width:52px; height:52px; border-radius:50%;
+  border:2px solid var(--border);
+  background:var(--bg-input);
+  cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column;
+  font-size:18px;
+}
+.sev-btn .sev-label { font-size:8px; color:var(--text-dim); margin-top:2px; text-transform:uppercase; }
+.sev-btn.selected { border-color:var(--rose); background:var(--rose-glow); }
+.sev-btn:active { transform:scale(0.92); }
+
+/* ── SLIDER ── */
+.slider-group { margin-bottom:18px; }
+.slider-header {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px;
+}
+.slider-header .s-label { font-size:13px; color:var(--text); }
+.slider-header .s-value { font-size:13px; color:var(--rose); font-weight:600; }
+input[type="range"] {
+  -webkit-appearance:none; width:100%; height:6px;
+  border-radius:3px; background:var(--bg-input);
+  outline:none; border:none; padding:0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:22px; height:22px;
+  border-radius:50%; background:var(--rose);
+  cursor:pointer; border:3px solid var(--bg-card);
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);
+}
+
+/* ── INSIGHTS ── */
+.insight-bar-container { margin:6px 0; }
+.insight-bar-label {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:12px; margin-bottom:4px;
+}
+.insight-bar-label .name { color:var(--text-secondary); }
+.insight-bar-label .pct { color:var(--rose); font-weight:600; }
+.insight-bar {
+  height:8px; border-radius:4px;
+  background:var(--bg-input);
+  overflow:hidden;
+}
+.insight-bar-fill {
+  height:100%; border-radius:4px;
+  background:linear-gradient(90deg, var(--rose-dim), var(--rose-bright));
+  transition:width 0.6s ease;
+}
+
+/* ── TIMELINE ── */
+.timeline-item {
+  display:flex; gap:12px; padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.timeline-item:last-child { border-bottom:none; }
+.tl-date {
+  min-width:44px; text-align:center;
+}
+.tl-date .day {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-weight:700; color:var(--rose-bright);
+  line-height:1;
+}
+.tl-date .month {
+  font-size:10px; color:var(--text-secondary);
+  text-transform:uppercase; letter-spacing:1px;
+}
+.tl-content { flex:1; }
+.tl-title { font-size:13px; font-weight:600; color:var(--text); margin-bottom:2px; }
+.tl-sub { font-size:11px; color:var(--text-secondary); }
+.tl-severity {
+  font-size:10px; padding:2px 8px; border-radius:10px;
+  display:inline-block; margin-top:4px;
+}
+.tl-severity.mild { background:rgba(140,184,154,0.15); color:var(--sage); }
+.tl-severity.moderate { background:rgba(212,165,116,0.15); color:var(--gold); }
+.tl-severity.severe { background:rgba(224,144,128,0.15); color:var(--coral); }
+
+/* ── ACHIEVEMENTS ── */
+.achievement {
+  display:flex; align-items:center; gap:14px;
+  padding:14px;
+  border-radius:var(--radius-sm);
+  background:var(--bg-elevated);
+  margin-bottom:10px;
+  border:1px solid var(--border);
+  transition:all 0.3s;
+}
+.achievement.locked { opacity:0.45; }
+.achievement.unlocked {
+  border-color:rgba(212,165,116,0.3);
+  background:linear-gradient(135deg, var(--bg-elevated), rgba(212,165,116,0.05));
+}
+.ach-icon {
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px;
+  background:var(--bg-input);
+  border:2px solid var(--border);
+  flex-shrink:0;
+}
+.achievement.unlocked .ach-icon {
+  background:rgba(212,165,116,0.12);
+  border-color:var(--gold);
+}
+.ach-info { flex:1; }
+.ach-name { font-size:14px; font-weight:600; color:var(--text); }
+.ach-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.ach-xp {
+  font-size:11px; font-weight:700; color:var(--gold);
+  white-space:nowrap;
+}
+
+/* ── TIPS ── */
+.tip-card {
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  margin-bottom:12px;
+}
+.tip-card .tip-tag {
+  font-size:10px; text-transform:uppercase; letter-spacing:1px;
+  padding:3px 10px; border-radius:10px; display:inline-block;
+  margin-bottom:8px;
+}
+.tip-tag.diet { background:rgba(140,184,154,0.15); color:var(--sage); }
+.tip-tag.skincare { background:rgba(232,160,180,0.15); color:var(--rose); }
+.tip-tag.lifestyle { background:rgba(184,160,208,0.15); color:var(--lavender); }
+.tip-tag.hormonal { background:rgba(212,165,116,0.15); color:var(--gold); }
+.tip-card h3 { font-size:15px; font-weight:600; margin-bottom:6px; }
+.tip-card p { font-size:13px; color:var(--text-secondary); line-height:1.5; }
+
+/* ── LEVEL BAR ── */
+.level-bar-wrap { margin:10px 0 4px; }
+.level-bar-top {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:6px;
+}
+.level-name { font-size:12px; font-weight:600; color:var(--gold-bright); }
+.level-xp { font-size:11px; color:var(--text-secondary); }
+.level-bar {
+  height:10px; border-radius:5px;
+  background:var(--bg-input);
+  overflow:hidden;
+}
+.level-bar-fill {
+  height:100%; border-radius:5px;
+  background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition:width 0.8s ease;
+}
+
+/* ── DAILY LOG SECTION ── */
+.daily-section {
+  margin-top:6px;
+  padding-top:16px;
+  border-top:1px solid var(--border);
+}
+
+/* ── MODAL/TOAST ── */
+.toast {
+  position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-100px);
+  background:var(--bg-elevated);
+  border:1px solid var(--gold);
+  border-radius:var(--radius-sm);
+  padding:14px 20px;
+  font-size:14px; font-weight:600;
+  color:var(--gold-bright);
+  z-index:200;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  text-align:center;
+  max-width:90%;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ── CYCLE PHASE ── */
+.cycle-phases { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cycle-phase {
+  padding:10px; border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--bg-input);
+  text-align:center; cursor:pointer;
+  font-size:12px; color:var(--text-secondary);
+  transition:all 0.2s;
+}
+.cycle-phase.selected {
+  border-color:var(--lavender);
+  background:rgba(184,160,208,0.1);
+  color:var(--lavender);
+}
+.cycle-phase .phase-emoji { font-size:20px; display:block; margin-bottom:4px; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align:center; padding:40px 20px;
+  color:var(--text-dim);
+}
+.empty-state .empty-icon { font-size:48px; margin-bottom:12px; opacity:0.5; }
+.empty-state p { font-size:13px; line-height:1.6; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ── TAB SWITCHER ── */
+.tab-row {
+  display:flex; gap:6px; margin-bottom:16px;
+  background:var(--bg-card);
+  border-radius:var(--radius-sm);
+  padding:4px;
+  border:1px solid var(--border);
+}
+.tab-btn {
+  flex:1; padding:10px 8px;
+  border:none; border-radius:8px;
+  background:transparent;
+  color:var(--text-secondary);
+  font-family:'DM Sans',sans-serif;
+  font-size:12px; font-weight:600;
+  cursor:pointer; transition:all 0.2s;
+  text-transform:uppercase; letter-spacing:0.5px;
+}
+.tab-btn.active {
+  background:var(--rose-glow);
+  color:var(--rose-bright);
+}
+
+/* ── DELETE BTN ── */
+.delete-btn {
+  background:none; border:none; color:var(--text-dim);
+  font-size:16px; cursor:pointer; padding:4px;
+  opacity:0.5; transition:opacity 0.2s;
+}
+.delete-btn:hover { opacity:1; color:var(--coral); }
+
+/* ── PERSONAL TOUCH ── */
+.heart-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; color:var(--rose-dim);
+  margin-top:12px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<div id="page-home" class="page active">
+  <div class="page-header">
+    <h1 class="serif">Glow</h1>
+    <div class="subtitle">Vaishnavi's Skin Journal</div>
+  </div>
+
+  <!-- Level -->
+  <div class="card" id="level-card">
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>Your Level</div>
+    <div class="level-bar-wrap">
+      <div class="level-bar-top">
+        <span class="level-name" id="level-name">Seedling</span>
+        <span class="level-xp" id="level-xp">0 / 100 XP</span>
+      </div>
+      <div class="level-bar">
+        <div class="level-bar-fill" id="level-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="val" id="stat-streak">0</div>
+      <div class="label">Streak</div>
+    </div>
+    <div class="stat-box">
+      <div class="val gold" id="stat-xp">0</div>
+      <div class="label">Total XP</div>
+    </div>
+    <div class="stat-box">
+      <div class="val sage" id="stat-clear">0</div>
+      <div class="label">Clear Days</div>
+    </div>
+  </div>
+
+  <!-- Weekly Streak -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>This Week</div>
+    <div class="streak-bar" id="streak-bar"></div>
+    <div style="text-align:center; margin-top:8px; font-size:11px; color:var(--text-dim)">Log daily to build your streak</div>
+  </div>
+
+  <!-- Recent Logs -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Recent Breakouts</div>
+    <div id="recent-logs"></div>
+  </div>
+
+  <div class="heart-badge" style="justify-content:center; width:100%; margin-top:8px;">
+    ♥ Made with love by Rutik
+  </div>
+</div>
+
+<!-- ═══════════════ LOG PAGE ═══════════════ -->
+<div id="page-log" class="page">
+  <div class="page-header">
+    <h1 class="serif">Log</h1>
+    <div class="subtitle">Track Your Day</div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="switchLogTab('breakout')">Breakout</button>
+    <button class="tab-btn" onclick="switchLogTab('daily')">Daily Factors</button>
+  </div>
+
+  <!-- BREAKOUT LOG -->
+  <div id="log-breakout">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Where on your face?</div>
+      <div class="face-map">
+        <svg class="face-outline" viewBox="0 0 200 260" fill="none">
+          <ellipse cx="100" cy="120" rx="78" ry="100" stroke="rgba(232,160,180,0.15)" stroke-width="1.5" fill="none"/>
+          <path d="M55 60 Q55 30 100 25 Q145 30 145 60" stroke="rgba(232,160,180,0.1)" stroke-width="1" fill="none"/>
+        </svg>
+        <div class="face-zone fz-forehead" data-zone="forehead" onclick="toggleZone(this)">Forehead</div>
+        <div class="face-zone fz-temple-l" data-zone="temple-l" onclick="toggleZone(this)">T</div>
+        <div class="face-zone fz-temple-r" data-zone="temple-r" onclick="toggleZone(this)">T</div>
+        <div class="face-zone fz-nose" data-zone="nose" onclick="toggleZone(this)">Nose</div>
+        <div class="face-zone fz-cheek-l" data-zone="cheek-l" onclick="toggleZone(this)">L cheek</div>
+        <div class="face-zone fz-cheek-r" data-zone="cheek-r" onclick="toggleZone(this)">R cheek</div>
+        <div class="face-zone fz-chin" data-zone="chin" onclick="toggleZone(this)">Chin</div>
+        <div class="face-zone fz-jawline-l" data-zone="jaw-l" onclick="toggleZone(this)">Jaw</div>
+        <div class="face-zone fz-jawline-r" data-zone="jaw-r" onclick="toggleZone(this)">Jaw</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Severity</div>
+      <div class="severity-selector">
+        <div class="sev-btn" data-sev="1" onclick="selectSeverity(1)">
+          <span>😊</span><span class="sev-label">Mild</span>
+        </div>
+        <div class="sev-btn" data-sev="2" onclick="selectSeverity(2)">
+          <span>😐</span><span class="sev-label">Moderate</span>
+        </div>
+        <div class="sev-btn" data-sev="3" onclick="selectSeverity(3)">
+          <span>😣</span><span class="sev-label">Severe</span>
+        </div>
+        <div class="sev-btn" data-sev="4" onclick="selectSeverity(4)">
+          <span>😫</span><span class="sev-label">Flare-up</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Type</div>
+      <div class="form-row" id="type-chips">
+        <div class="chip" onclick="toggleChip(this,'type')">Whitehead</div>
+        <div class="chip" onclick="toggleChip(this,'type')">Blackhead</div>
+        <div class="chip" onclick="toggleChip(this,'type')">Papule</div>
+        <div class="chip" onclick="toggleChip(this,'type')">Pustule</div>
+        <div class="chip" onclick="toggleChip(this,'type')">Cyst</div>
+        <div class="chip" onclick="toggleChip(this,'type')">Nodule</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Possible Triggers</div>
+      <div class="form-row" id="trigger-chips">
+        <div class="chip" onclick="toggleChip(this,'trigger')">Dairy</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Sugar</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Fried food</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Stress</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Poor sleep</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Period</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">New product</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Mask</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Sweat</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Touched face</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Humidity</div>
+        <div class="chip" onclick="toggleChip(this,'trigger')">Makeup</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <textarea id="breakout-notes" placeholder="Anything else you noticed..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveBreakout()">
+      ✦ Log Breakout · +15 XP
+    </button>
+  </div>
+
+  <!-- DAILY FACTORS -->
+  <div id="log-daily" style="display:none">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--sage)"></span>How's your skin today?</div>
+      <div class="severity-selector">
+        <div class="sev-btn" data-skin="great" onclick="selectSkin('great')">
+          <span>✨</span><span class="sev-label">Great</span>
+        </div>
+        <div class="sev-btn" data-skin="okay" onclick="selectSkin('okay')">
+          <span>👍</span><span class="sev-label">Okay</span>
+        </div>
+        <div class="sev-btn" data-skin="meh" onclick="selectSkin('meh')">
+          <span>😕</span><span class="sev-label">Meh</span>
+        </div>
+        <div class="sev-btn" data-skin="bad" onclick="selectSkin('bad')">
+          <span>😔</span><span class="sev-label">Bad</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--sage)"></span>Daily Factors</div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="s-label">💧 Water intake</span>
+          <span class="s-value" id="water-val">5 glasses</span>
+        </div>
+        <input type="range" min="0" max="12" value="5" id="water-slider" oninput="document.getElementById('water-val').textContent=this.value+' glasses'">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="s-label">😴 Sleep quality</span>
+          <span class="s-value" id="sleep-val">5/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="5" id="sleep-slider" oninput="document.getElementById('sleep-val').textContent=this.value+'/10'">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-header">
+          <span class="s-label">😰 Stress level</span>
+          <span class="s-value" id="stress-val">5/10</span>
+        </div>
+        <input type="range" min="1" max="10" value="5" id="stress-slider" oninput="document.getElementById('stress-val').textContent=this.value+'/10'">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--lavender)"></span>Cycle Phase</div>
+      <div class="cycle-phases">
+        <div class="cycle-phase" onclick="selectCycle(this,'menstrual')">
+          <span class="phase-emoji">🌑</span>Menstrual
+        </div>
+        <div class="cycle-phase" onclick="selectCycle(this,'follicular')">
+          <span class="phase-emoji">🌒</span>Follicular
+        </div>
+        <div class="cycle-phase" onclick="selectCycle(this,'ovulatory')">
+          <span class="phase-emoji">🌕</span>Ovulatory
+        </div>
+        <div class="cycle-phase" onclick="selectCycle(this,'luteal')">
+          <span class="phase-emoji">🌘</span>Luteal
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--sage)"></span>Today's Diet</div>
+      <div class="form-row" id="diet-chips">
+        <div class="chip" onclick="toggleChip(this,'diet')">Dairy</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Sugar</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Greasy</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Processed</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Fruits/Veg</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Spicy</div>
+        <div class="chip" onclick="toggleChip(this,'diet')">Whey</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--rose)"></span>Skincare Done?</div>
+      <div class="form-row" id="skincare-chips">
+        <div class="chip" onclick="toggleChip(this,'skincare')">Cleanser</div>
+        <div class="chip" onclick="toggleChip(this,'skincare')">Moisturizer</div>
+        <div class="chip" onclick="toggleChip(this,'skincare')">Sunscreen</div>
+        <div class="chip" onclick="toggleChip(this,'skincare')">Serum</div>
+        <div class="chip" onclick="toggleChip(this,'skincare')">Exfoliant</div>
+        <div class="chip" onclick="toggleChip(this,'skincare')">Retinoid</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveDailyLog()">
+      ✦ Log Day · +10 XP
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ INSIGHTS PAGE ═══════════════ -->
+<div id="page-insights" class="page">
+  <div class="page-header">
+    <h1 class="serif">Insights</h1>
+    <div class="subtitle">Your Patterns</div>
+  </div>
+
+  <div id="insights-content"></div>
+</div>
+
+<!-- ═══════════════ ACHIEVEMENTS PAGE ═══════════════ -->
+<div id="page-achievements" class="page">
+  <div class="page-header">
+    <h1 class="serif">Achievements</h1>
+    <div class="subtitle">Your Glow Journey</div>
+  </div>
+
+  <div id="achievements-list"></div>
+</div>
+
+<!-- ═══════════════ TIPS PAGE ═══════════════ -->
+<div id="page-tips" class="page">
+  <div class="page-header">
+    <h1 class="serif">Solutions</h1>
+    <div class="subtitle">Evidence-Based Tips</div>
+  </div>
+
+  <div id="tips-dynamic"></div>
+
+  <div id="tips-library"></div>
+</div>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="navigate('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" onclick="navigate('log')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
+    Log
+  </button>
+  <button class="nav-btn" onclick="navigate('insights')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/><path d="M21 3v6h-6"/></svg>
+    Insights
+  </button>
+  <button class="nav-btn" onclick="navigate('achievements')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.27 5.82 21 7 14.14l-5-4.87 6.91-1.01z"/></svg>
+    Awards
+  </button>
+  <button class="nav-btn" onclick="navigate('tips')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z"/></svg>
+    Tips
+  </button>
+</nav>
+
+<script>
+// ═══════════════ DATA LAYER ═══════════════
+const STORAGE_KEY = 'glow_vaishnavi';
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    return d ? JSON.parse(d) : getDefaultData();
+  } catch { return getDefaultData(); }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function getDefaultData() {
+  return {
+    xp: 0,
+    breakouts: [],
+    dailyLogs: [],
+    achievements: [],
+    createdAt: new Date().toISOString()
+  };
+}
+
+let DATA = loadData();
+
+// ═══════════════ NAVIGATION ═══════════════
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (page === 'home') renderHome();
+  if (page === 'insights') renderInsights();
+  if (page === 'achievements') renderAchievements();
+  if (page === 'tips') renderTips();
+}
+
+// ═══════════════ LOG TAB SWITCH ═══════════════
+function switchLogTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('log-breakout').style.display = tab === 'breakout' ? 'block' : 'none';
+  document.getElementById('log-daily').style.display = tab === 'daily' ? 'block' : 'none';
+}
+
+// ═══════════════ FORM STATE ═══════════════
+let selectedZones = [];
+let selectedSeverity = 0;
+let selectedTypes = [];
+let selectedTriggers = [];
+let selectedSkin = '';
+let selectedCycle = '';
+let selectedDiet = [];
+let selectedSkincare = [];
+
+function toggleZone(el) {
+  el.classList.toggle('selected');
+  const zone = el.dataset.zone;
+  if (selectedZones.includes(zone)) selectedZones = selectedZones.filter(z => z !== zone);
+  else selectedZones.push(zone);
+}
+
+function selectSeverity(sev) {
+  selectedSeverity = sev;
+  document.querySelectorAll('.sev-btn[data-sev]').forEach(b => {
+    b.classList.toggle('selected', parseInt(b.dataset.sev) === sev);
+  });
+}
+
+function selectSkin(val) {
+  selectedSkin = val;
+  document.querySelectorAll('.sev-btn[data-skin]').forEach(b => {
+    b.classList.toggle('selected', b.dataset.skin === val);
+  });
+}
+
+function selectCycle(el, phase) {
+  selectedCycle = phase;
+  document.querySelectorAll('.cycle-phase').forEach(p => p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleChip(el, group) {
+  el.classList.toggle('selected');
+  const val = el.textContent.trim();
+  const arr = group === 'type' ? selectedTypes : group === 'trigger' ? selectedTriggers : group === 'diet' ? selectedDiet : selectedSkincare;
+  const idx = arr.indexOf(val);
+  if (idx > -1) arr.splice(idx, 1);
+  else arr.push(val);
+}
+
+// ═══════════════ SAVE BREAKOUT ═══════════════
+function saveBreakout() {
+  if (selectedZones.length === 0) { showToast('Tap a face zone first'); return; }
+  if (selectedSeverity === 0) { showToast('Select severity'); return; }
+
+  const entry = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    zones: [...selectedZones],
+    severity: selectedSeverity,
+    types: [...selectedTypes],
+    triggers: [...selectedTriggers],
+    notes: document.getElementById('breakout-notes').value
+  };
+
+  DATA.breakouts.push(entry);
+  DATA.xp += 15;
+  saveData(DATA);
+
+  checkAchievements();
+  showToast('✨ Breakout logged! +15 XP');
+  resetBreakoutForm();
+}
+
+function resetBreakoutForm() {
+  selectedZones = []; selectedSeverity = 0; selectedTypes = []; selectedTriggers = [];
+  document.querySelectorAll('.face-zone').forEach(z => z.classList.remove('selected'));
+  document.querySelectorAll('.sev-btn[data-sev]').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('#type-chips .chip, #trigger-chips .chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('breakout-notes').value = '';
+}
+
+// ═══════════════ SAVE DAILY LOG ═══════════════
+function saveDailyLog() {
+  if (!selectedSkin) { showToast('How\'s your skin today?'); return; }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const existing = DATA.dailyLogs.findIndex(l => l.date === today);
+
+  const entry = {
+    date: today,
+    skin: selectedSkin,
+    water: parseInt(document.getElementById('water-slider').value),
+    sleep: parseInt(document.getElementById('sleep-slider').value),
+    stress: parseInt(document.getElementById('stress-slider').value),
+    cycle: selectedCycle,
+    diet: [...selectedDiet],
+    skincare: [...selectedSkincare]
+  };
+
+  if (existing > -1) {
+    DATA.dailyLogs[existing] = entry;
+  } else {
+    DATA.dailyLogs.push(entry);
+    DATA.xp += 10;
+  }
+
+  saveData(DATA);
+  checkAchievements();
+  showToast(existing > -1 ? '📝 Daily log updated!' : '✨ Day logged! +10 XP');
+  resetDailyForm();
+}
+
+function resetDailyForm() {
+  selectedSkin = ''; selectedCycle = ''; selectedDiet = []; selectedSkincare = [];
+  document.querySelectorAll('.sev-btn[data-skin]').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.cycle-phase').forEach(p => p.classList.remove('selected'));
+  document.querySelectorAll('#diet-chips .chip, #skincare-chips .chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('water-slider').value = 5;
+  document.getElementById('sleep-slider').value = 5;
+  document.getElementById('stress-slider').value = 5;
+  document.getElementById('water-val').textContent = '5 glasses';
+  document.getElementById('sleep-val').textContent = '5/10';
+  document.getElementById('stress-val').textContent = '5/10';
+}
+
+// ═══════════════ LEVELS ═══════════════
+const LEVELS = [
+  { name:'Seedling', xp:0, emoji:'🌱' },
+  { name:'Sprout', xp:100, emoji:'🌿' },
+  { name:'Bloom', xp:300, emoji:'🌸' },
+  { name:'Radiance', xp:600, emoji:'☀️' },
+  { name:'Luminous', xp:1000, emoji:'💫' },
+  { name:'Crystal', xp:1600, emoji:'💎' },
+  { name:'Glow Queen', xp:2500, emoji:'👑' },
+];
+
+function getLevel(xp) {
+  let lvl = LEVELS[0];
+  for (const l of LEVELS) {
+    if (xp >= l.xp) lvl = l;
+  }
+  const idx = LEVELS.indexOf(lvl);
+  const next = LEVELS[idx + 1];
+  return { ...lvl, next, idx };
+}
+
+// ═══════════════ STREAK ═══════════════
+function getStreak() {
+  const dates = [...new Set(DATA.dailyLogs.map(l => l.date))].sort().reverse();
+  if (dates.length === 0) return 0;
+
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+  if (dates[0] !== today && dates[0] !== yesterday) return 0;
+
+  let streak = 1;
+  for (let i = 0; i < dates.length - 1; i++) {
+    const d1 = new Date(dates[i]);
+    const d2 = new Date(dates[i + 1]);
+    const diff = (d1 - d2) / 86400000;
+    if (diff === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function getClearDays() {
+  return DATA.dailyLogs.filter(l => l.skin === 'great').length;
+}
+
+// ═══════════════ RENDER HOME ═══════════════
+function renderHome() {
+  const lvl = getLevel(DATA.xp);
+  const streak = getStreak();
+
+  // Level
+  document.getElementById('level-name').textContent = lvl.emoji + ' ' + lvl.name;
+  if (lvl.next) {
+    const progress = ((DATA.xp - lvl.xp) / (lvl.next.xp - lvl.xp)) * 100;
+    document.getElementById('level-xp').textContent = DATA.xp + ' / ' + lvl.next.xp + ' XP';
+    document.getElementById('level-fill').style.width = progress + '%';
+  } else {
+    document.getElementById('level-xp').textContent = DATA.xp + ' XP · MAX';
+    document.getElementById('level-fill').style.width = '100%';
+  }
+
+  // Stats
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-xp').textContent = DATA.xp;
+  document.getElementById('stat-clear').textContent = getClearDays();
+
+  // Streak dots
+  const bar = document.getElementById('streak-bar');
+  const days = ['M','T','W','T','F','S','S'];
+  const today = new Date();
+  const dayOfWeek = (today.getDay() + 6) % 7;
+  const loggedDates = new Set(DATA.dailyLogs.map(l => l.date));
+
+  bar.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - dayOfWeek + i);
+    const dateStr = d.toISOString().slice(0, 10);
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot';
+    if (loggedDates.has(dateStr)) dot.classList.add('filled');
+    if (i === dayOfWeek) dot.classList.add('today');
+    dot.textContent = days[i];
+    bar.appendChild(dot);
+  }
+
+  // Recent breakouts
+  const container = document.getElementById('recent-logs');
+  const recent = DATA.breakouts.slice(-5).reverse();
+
+  if (recent.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🌿</div><p>No breakouts logged yet.<br>Start tracking to discover patterns!</p></div>';
+  } else {
+    container.innerHTML = recent.map(b => {
+      const d = new Date(b.date);
+      const sevLabels = ['','Mild','Moderate','Severe','Flare-up'];
+      const sevClasses = ['','mild','moderate','severe','severe'];
+      const zoneNames = b.zones.map(z => z.replace('-l',' (L)').replace('-r',' (R)').replace('temple','Temple').replace('forehead','Forehead').replace('nose','Nose').replace('cheek','Cheek').replace('chin','Chin').replace('jaw','Jaw')).join(', ');
+      return `<div class="timeline-item">
+        <div class="tl-date">
+          <div class="day">${d.getDate()}</div>
+          <div class="month">${d.toLocaleString('en',{month:'short'})}</div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">${zoneNames}</div>
+          <div class="tl-sub">${b.types.length ? b.types.join(', ') : 'Not specified'}${b.triggers.length ? ' · ' + b.triggers.join(', ') : ''}</div>
+          <span class="tl-severity ${sevClasses[b.severity]}">${sevLabels[b.severity]}</span>
+        </div>
+        <button class="delete-btn" onclick="deleteBreakout(${b.id})" title="Delete">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function deleteBreakout(id) {
+  DATA.breakouts = DATA.breakouts.filter(b => b.id !== id);
+  saveData(DATA);
+  renderHome();
+  showToast('Breakout removed');
+}
+
+// ═══════════════ RENDER INSIGHTS ═══════════════
+function renderInsights() {
+  const c = document.getElementById('insights-content');
+
+  if (DATA.breakouts.length < 3 && DATA.dailyLogs.length < 5) {
+    c.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><p>Log at least 3 breakouts or 5 daily entries to start seeing patterns.</p></div>`;
+    return;
+  }
+
+  let html = '';
+
+  // Trigger frequency
+  if (DATA.breakouts.length >= 3) {
+    const triggerCounts = {};
+    DATA.breakouts.forEach(b => b.triggers.forEach(t => { triggerCounts[t] = (triggerCounts[t] || 0) + 1; }));
+    const total = DATA.breakouts.length;
+    const sorted = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
+
+    if (sorted.length > 0) {
+      html += `<div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--coral)"></span>Top Triggers</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">How often each trigger coincides with breakouts</p>`;
+      sorted.forEach(([trigger, count]) => {
+        const pct = Math.round((count / total) * 100);
+        html += `<div class="insight-bar-container">
+          <div class="insight-bar-label"><span class="name">${trigger}</span><span class="pct">${pct}% (${count}/${total})</span></div>
+          <div class="insight-bar"><div class="insight-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+
+    // Zone frequency
+    const zoneCounts = {};
+    DATA.breakouts.forEach(b => b.zones.forEach(z => { zoneCounts[z] = (zoneCounts[z] || 0) + 1; }));
+    const sortedZones = Object.entries(zoneCounts).sort((a, b) => b[1] - a[1]);
+
+    if (sortedZones.length > 0) {
+      html += `<div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--rose)"></span>Hotspot Zones</div>`;
+      sortedZones.forEach(([zone, count]) => {
+        const pct = Math.round((count / total) * 100);
+        const name = zone.replace('-l',' (Left)').replace('-r',' (Right)');
+        html += `<div class="insight-bar-container">
+          <div class="insight-bar-label"><span class="name" style="text-transform:capitalize">${name}</span><span class="pct">${pct}%</span></div>
+          <div class="insight-bar"><div class="insight-bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  // Daily factor correlations
+  if (DATA.dailyLogs.length >= 5) {
+    const badDays = DATA.dailyLogs.filter(d => d.skin === 'bad' || d.skin === 'meh');
+    const goodDays = DATA.dailyLogs.filter(d => d.skin === 'great' || d.skin === 'okay');
+
+    if (badDays.length > 0 && goodDays.length > 0) {
+      const avgBadSleep = badDays.reduce((s, d) => s + d.sleep, 0) / badDays.length;
+      const avgGoodSleep = goodDays.reduce((s, d) => s + d.sleep, 0) / goodDays.length;
+      const avgBadStress = badDays.reduce((s, d) => s + d.stress, 0) / badDays.length;
+      const avgGoodStress = goodDays.reduce((s, d) => s + d.stress, 0) / goodDays.length;
+      const avgBadWater = badDays.reduce((s, d) => s + d.water, 0) / badDays.length;
+      const avgGoodWater = goodDays.reduce((s, d) => s + d.water, 0) / goodDays.length;
+
+      html += `<div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--sage)"></span>Factor Comparison</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px">Good skin days vs. bad skin days</p>
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <tr style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:1px">
+            <td style="padding:6px 0">Factor</td>
+            <td style="padding:6px 0;text-align:center;color:var(--sage)">Good days</td>
+            <td style="padding:6px 0;text-align:center;color:var(--coral)">Bad days</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:8px 0">💧 Water</td>
+            <td style="text-align:center;color:var(--sage)">${avgGoodWater.toFixed(1)} gl</td>
+            <td style="text-align:center;color:var(--coral)">${avgBadWater.toFixed(1)} gl</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:8px 0">😴 Sleep</td>
+            <td style="text-align:center;color:var(--sage)">${avgGoodSleep.toFixed(1)}/10</td>
+            <td style="text-align:center;color:var(--coral)">${avgBadSleep.toFixed(1)}/10</td>
+          </tr>
+          <tr style="border-top:1px solid var(--border)">
+            <td style="padding:8px 0">😰 Stress</td>
+            <td style="text-align:center;color:var(--sage)">${avgGoodStress.toFixed(1)}/10</td>
+            <td style="text-align:center;color:var(--coral)">${avgBadStress.toFixed(1)}/10</td>
+          </tr>
+        </table>
+      </div>`;
+    }
+
+    // Cycle analysis
+    const cycleDays = DATA.dailyLogs.filter(d => d.cycle);
+    if (cycleDays.length >= 5) {
+      const cycleBreakdowns = {};
+      cycleDays.forEach(d => {
+        if (!cycleBreakdowns[d.cycle]) cycleBreakdowns[d.cycle] = { total: 0, bad: 0 };
+        cycleBreakdowns[d.cycle].total++;
+        if (d.skin === 'bad' || d.skin === 'meh') cycleBreakdowns[d.cycle].bad++;
+      });
+
+      html += `<div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--lavender)"></span>Cycle & Skin</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Bad skin days by menstrual phase</p>`;
+      Object.entries(cycleBreakdowns).forEach(([phase, data]) => {
+        const pct = Math.round((data.bad / data.total) * 100);
+        html += `<div class="insight-bar-container">
+          <div class="insight-bar-label"><span class="name" style="text-transform:capitalize">${phase}</span><span class="pct">${pct}% bad days</span></div>
+          <div class="insight-bar"><div class="insight-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#9070b0,#b8a0d0)"></div></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+
+    // Diet on bad days
+    const dietOnBad = {};
+    const dietOnGood = {};
+    DATA.dailyLogs.forEach(d => {
+      const isBad = d.skin === 'bad' || d.skin === 'meh';
+      d.diet.forEach(item => {
+        if (isBad) dietOnBad[item] = (dietOnBad[item] || 0) + 1;
+        else dietOnGood[item] = (dietOnGood[item] || 0) + 1;
+      });
+    });
+
+    const allDiet = [...new Set([...Object.keys(dietOnBad), ...Object.keys(dietOnGood)])];
+    if (allDiet.length > 0) {
+      html += `<div class="card">
+        <div class="card-title"><span class="dot" style="background:var(--gold)"></span>Diet & Skin</div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">Frequency of diet items on bad vs good skin days</p>`;
+      allDiet.forEach(item => {
+        const bad = dietOnBad[item] || 0;
+        const good = dietOnGood[item] || 0;
+        const total = bad + good;
+        const badPct = Math.round((bad / total) * 100);
+        html += `<div class="insight-bar-container">
+          <div class="insight-bar-label"><span class="name">${item}</span><span class="pct">${badPct}% on bad days</span></div>
+          <div class="insight-bar"><div class="insight-bar-fill" style="width:${badPct}%;background:linear-gradient(90deg,var(--gold),var(--coral))"></div></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+  }
+
+  c.innerHTML = html || '<div class="empty-state"><div class="empty-icon">📊</div><p>Keep logging! Patterns will emerge.</p></div>';
+}
+
+// ═══════════════ ACHIEVEMENTS ═══════════════
+const ACHIEVEMENT_DEFS = [
+  { id:'first_log', name:'First Steps', desc:'Log your first breakout', emoji:'🌱', xp:20, check: d => d.breakouts.length >= 1 },
+  { id:'first_daily', name:'Day One', desc:'Complete your first daily log', emoji:'📝', xp:20, check: d => d.dailyLogs.length >= 1 },
+  { id:'streak_3', name:'Hat Trick', desc:'3-day logging streak', emoji:'🔥', xp:30, check: () => getStreak() >= 3 },
+  { id:'streak_7', name:'Week Warrior', desc:'7-day logging streak', emoji:'⚡', xp:50, check: () => getStreak() >= 7 },
+  { id:'streak_14', name:'Fortnight Force', desc:'14-day logging streak', emoji:'💪', xp:80, check: () => getStreak() >= 14 },
+  { id:'streak_30', name:'Monthly Maven', desc:'30-day logging streak', emoji:'🏆', xp:150, check: () => getStreak() >= 30 },
+  { id:'breakouts_10', name:'Pattern Seeker', desc:'Log 10 breakouts', emoji:'🔍', xp:40, check: d => d.breakouts.length >= 10 },
+  { id:'breakouts_25', name:'Skin Scholar', desc:'Log 25 breakouts', emoji:'📚', xp:60, check: d => d.breakouts.length >= 25 },
+  { id:'daily_10', name:'Consistent Queen', desc:'10 daily logs', emoji:'👑', xp:40, check: d => d.dailyLogs.length >= 10 },
+  { id:'daily_30', name:'Glow Getter', desc:'30 daily logs', emoji:'✨', xp:80, check: d => d.dailyLogs.length >= 30 },
+  { id:'clear_5', name:'Clear Skies', desc:'5 days with great skin', emoji:'☀️', xp:50, check: () => getClearDays() >= 5 },
+  { id:'clear_15', name:'Glow Up', desc:'15 days with great skin', emoji:'🌟', xp:100, check: () => getClearDays() >= 15 },
+  { id:'water_hero', name:'Hydration Hero', desc:'Log 8+ glasses of water', emoji:'💧', xp:25, check: d => d.dailyLogs.some(l => l.water >= 8) },
+  { id:'skincare_full', name:'Routine Master', desc:'Log all 6 skincare steps', emoji:'🧴', xp:30, check: d => d.dailyLogs.some(l => l.skincare.length >= 6) },
+  { id:'lvl_bloom', name:'In Full Bloom', desc:'Reach Level 3: Bloom', emoji:'🌸', xp:0, check: d => d.xp >= 300 },
+  { id:'lvl_queen', name:'Glow Queen', desc:'Reach the highest level', emoji:'👸', xp:0, check: d => d.xp >= 2500 },
+];
+
+function checkAchievements() {
+  let newUnlocks = 0;
+  ACHIEVEMENT_DEFS.forEach(a => {
+    if (!DATA.achievements.includes(a.id) && a.check(DATA)) {
+      DATA.achievements.push(a.id);
+      DATA.xp += a.xp;
+      newUnlocks++;
+    }
+  });
+  if (newUnlocks > 0) {
+    saveData(DATA);
+    showToast('🏅 Achievement unlocked!');
+  }
+}
+
+function renderAchievements() {
+  const list = document.getElementById('achievements-list');
+  const unlocked = ACHIEVEMENT_DEFS.filter(a => DATA.achievements.includes(a.id));
+  const locked = ACHIEVEMENT_DEFS.filter(a => !DATA.achievements.includes(a.id));
+
+  list.innerHTML = [...unlocked.map(a =>
+    `<div class="achievement unlocked">
+      <div class="ach-icon">${a.emoji}</div>
+      <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+      ${a.xp ? `<div class="ach-xp">+${a.xp} XP</div>` : ''}
+    </div>`
+  ), ...locked.map(a =>
+    `<div class="achievement locked">
+      <div class="ach-icon">🔒</div>
+      <div class="ach-info"><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div></div>
+      ${a.xp ? `<div class="ach-xp">+${a.xp} XP</div>` : ''}
+    </div>`
+  )].join('');
+}
+
+// ═══════════════ TIPS & SOLUTIONS ═══════════════
+const TIPS_DB = [
+  { tag:'skincare', category:'Core Routine', title:'Double cleanse at night', body:'Oil-based cleanser first removes sunscreen/makeup, then a gentle water-based cleanser (pH 5.5) cleans pores without stripping the skin barrier. Evidence shows this reduces comedonal acne significantly.' },
+  { tag:'skincare', category:'Core Routine', title:'Never skip moisturizer', body:'Even oily skin needs hydration. A damaged moisture barrier increases sebum production. Look for non-comedogenic formulas with ceramides, hyaluronic acid, or niacinamide.' },
+  { tag:'skincare', category:'Active Ingredients', title:'Niacinamide (Vitamin B3)', body:'At 2-5% concentration, niacinamide reduces sebum production, minimizes pore appearance, and has anti-inflammatory properties. Well-tolerated by most skin types.' },
+  { tag:'skincare', category:'Active Ingredients', title:'Salicylic acid (BHA)', body:'Oil-soluble exfoliant that penetrates pores. Use 0.5-2% concentration 2-3 times weekly. Helps with blackheads and whiteheads especially. Start slow to avoid irritation.' },
+  { tag:'skincare', category:'Active Ingredients', title:'Retinoids for prevention', body:'Adapalene 0.1% (available OTC) normalizes cell turnover, preventing clogged pores. Apply pea-sized amount at night; expect 6-12 weeks for visible results. Always pair with sunscreen.' },
+  { tag:'diet', category:'Diet & Gut Health', title:'Low glycemic index foods', body:'High-GI foods spike insulin and IGF-1, increasing sebum production and inflammation. Swap white bread/rice for whole grains, and reduce refined sugar intake. Multiple studies support this link.' },
+  { tag:'diet', category:'Diet & Gut Health', title:'Dairy and acne connection', body:'Whey protein and skim milk are most strongly associated with acne in studies. The mechanism involves IGF-1 and hormonal effects. Consider reducing dairy for 4-6 weeks to see if it helps.' },
+  { tag:'diet', category:'Diet & Gut Health', title:'Anti-inflammatory foods', body:'Omega-3 fatty acids (fatty fish, walnuts, flaxseed), zinc-rich foods (pumpkin seeds, lentils), and antioxidant-rich berries all help reduce inflammatory acne through different pathways.' },
+  { tag:'lifestyle', category:'Lifestyle', title:'Pillow hygiene matters', body:'Change pillowcases every 2-3 days or use silk/satin ones. Bacterial buildup on pillowcases transfers to skin overnight and can worsen acne, especially cheek and jawline breakouts.' },
+  { tag:'lifestyle', category:'Lifestyle', title:'Phone screen cleaning', body:'Your phone screen harbors bacteria and pressing it against your face transfers them directly. Clean your screen daily and use speakerphone or earbuds when possible.' },
+  { tag:'lifestyle', category:'Lifestyle', title:'Hands off your face', body:'Face-touching transfers bacteria and oils from hands to facial skin. Studies show people touch their faces 20+ times per hour unconsciously. Building awareness is the first step.' },
+  { tag:'hormonal', category:'Hormonal', title:'Hormonal acne patterns', body:'Breakouts along the chin and jawline that worsen before periods are typically hormonal. Estrogen drops and relative androgen rise in the luteal phase increases sebum. Track your cycle to confirm the pattern.' },
+  { tag:'hormonal', category:'Hormonal', title:'Spearmint tea for hormones', body:'Two cups of spearmint tea daily has shown anti-androgenic effects in studies, potentially reducing hormonal acne. It takes 4-6 weeks to see results. Consult a doctor if on hormonal medication.' },
+  { tag:'lifestyle', category:'Stress Management', title:'Cortisol and acne link', body:'Chronic stress raises cortisol, which increases oil production and inflammation. Even 10 minutes of daily meditation, deep breathing, or gentle yoga has been shown to lower cortisol levels measurably.' },
+  { tag:'lifestyle', category:'Sleep', title:'Sleep is skin repair time', body:'Growth hormone peaks during deep sleep, driving skin cell repair. Poor sleep increases cortisol and inflammatory markers. Aim for 7-9 hours and keep a consistent sleep schedule.' },
+  { tag:'skincare', category:'Sunscreen', title:'SPF 30+ every single day', body:'UV exposure worsens post-inflammatory hyperpigmentation (dark marks from old acne) and can make acne scars permanent. Use a lightweight, non-comedogenic sunscreen labeled "oil-free" or "for acne-prone skin."' },
+];
+
+function renderTips() {
+  const dynamicDiv = document.getElementById('tips-dynamic');
+  const libraryDiv = document.getElementById('tips-library');
+
+  // Dynamic tips based on data
+  let dynamicHtml = '';
+  if (DATA.breakouts.length > 0 || DATA.dailyLogs.length > 0) {
+    const triggers = {};
+    DATA.breakouts.forEach(b => b.triggers.forEach(t => triggers[t] = (triggers[t] || 0) + 1));
+    const topTriggers = Object.entries(triggers).sort((a, b) => b[1] - a[1]).slice(0, 3).map(t => t[0]);
+
+    const zones = {};
+    DATA.breakouts.forEach(b => b.zones.forEach(z => zones[z] = (zones[z] || 0) + 1));
+    const topZone = Object.entries(zones).sort((a, b) => b[1] - a[1])[0];
+
+    if (topTriggers.length > 0 || topZone) {
+      dynamicHtml += '<div class="card" style="border-color:rgba(212,165,116,0.25);background:linear-gradient(135deg,var(--bg-card),rgba(212,165,116,0.04))">';
+      dynamicHtml += '<div class="card-title"><span class="dot" style="background:var(--gold)"></span>Personalized for You</div>';
+
+      if (topTriggers.includes('Dairy') || topTriggers.includes('Sugar')) {
+        dynamicHtml += '<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px">Your logs show <strong style="color:var(--gold-bright)">' + topTriggers.filter(t => t === 'Dairy' || t === 'Sugar').join(' and ') + '</strong> as frequent triggers. Research strongly links these to acne through insulin/IGF-1 pathways. Consider a 4-week elimination trial.</p>';
+      }
+
+      if (topZone && (topZone[0].includes('chin') || topZone[0].includes('jaw'))) {
+        dynamicHtml += '<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px">Your breakouts cluster on the <strong style="color:var(--rose-bright)">chin/jawline</strong> — a classic hormonal pattern. Tracking your cycle phase alongside breakouts will help confirm this. Consider discussing anti-androgen options with a dermatologist.</p>';
+      }
+
+      if (topZone && (topZone[0].includes('cheek'))) {
+        dynamicHtml += '<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px">Your breakouts are concentrated on the <strong style="color:var(--rose-bright)">cheeks</strong>. Common culprits include phone contact, pillowcase bacteria, and mask friction (maskne). Try switching pillowcases every 2 days and cleaning your phone screen daily.</p>';
+      }
+
+      if (topTriggers.includes('Stress')) {
+        dynamicHtml += '<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px"><strong style="color:var(--lavender)">Stress</strong> appears frequently in your triggers. Cortisol-driven acne is well-documented. Even brief daily relaxation practices can make a measurable difference over 4-6 weeks.</p>';
+      }
+
+      if (topTriggers.includes('Poor sleep')) {
+        dynamicHtml += '<p style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:10px"><strong style="color:var(--lavender)">Sleep quality</strong> keeps showing up. Deep sleep is when skin repair peaks. Prioritize consistent sleep timing and aim for that 7-9 hour window.</p>';
+      }
+
+      dynamicHtml += '</div>';
+    }
+  }
+  dynamicDiv.innerHTML = dynamicHtml;
+
+  // Full tip library
+  const categories = [...new Set(TIPS_DB.map(t => t.category))];
+  libraryDiv.innerHTML = categories.map(cat => {
+    const tips = TIPS_DB.filter(t => t.category === cat);
+    return `<h2 class="serif" style="font-size:18px;color:var(--rose-bright);margin:20px 0 10px">${cat}</h2>` +
+      tips.map(t => `<div class="tip-card">
+        <span class="tip-tag ${t.tag}">${t.tag}</span>
+        <h3>${t.title}</h3>
+        <p>${t.body}</p>
+      </div>`).join('');
+  }).join('');
+}
+
+// ═══════════════ TOAST ═══════════════
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ═══════════════ INIT ═══════════════
+renderHome();
+</script>
+</body>
+</html>
